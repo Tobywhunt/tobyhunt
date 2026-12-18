@@ -1,0 +1,28 @@
+
+:root {
+  --bs-primary: #1d4e89;
+  --bs-primary-rgb: 29, 78, 137;
+  --bs-link-color: #1d4e89;
+  --bs-link-hover-color: #143a66;
+}
+
+.social-icons .social-icon:hover {
+  background-color: #1d4e89;
+}
+
+.resume-section ul.job-points {
+  padding-left: 1.2rem;
+}
+.resume-section ul.job-points li {
+  margin-bottom: 0.35rem;
+}
+
+.skill-chip {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  margin: 0 0.4rem 0.6rem 0;
+  border-radius: 2rem;
+  background-color: rgba(29, 78, 137, 0.1);
+  color: #1d4e89;
+  font-weight: 800;
+}

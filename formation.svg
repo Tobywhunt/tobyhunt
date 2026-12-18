@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-labelledby="t">
+  <title id="t">A soccer field showing a 4-3-3 formation</title>
+  <!-- grass stripes -->
+  <rect width="400" height="600" fill="#2e8b3a"/>
+  <g fill="#34a043">
+    <rect y="0" width="400" height="60"/><rect y="120" width="400" height="60"/>
+    <rect y="240" width="400" height="60"/><rect y="360" width="400" height="60"/>
+    <rect y="480" width="400" height="60"/>
+  </g>
+  <!-- lines -->
+  <g fill="none" stroke="#fff" stroke-width="3">
+    <rect x="20" y="20" width="360" height="560"/>
+    <line x1="20" y1="300" x2="380" y2="300"/>
+    <circle cx="200" cy="300" r="50"/>
+    <rect x="100" y="20" width="200" height="90"/>
+    <rect x="150" y="20" width="100" height="35"/>
+    <rect x="100" y="490" width="200" height="90"/>
+    <rect x="150" y="545" width="100" height="35"/>
+  </g>
+  <circle cx="200" cy="300" r="4" fill="#fff"/>
+  <!-- players: 4-3-3, attacking upward -->
+  <g fill="#1d4e89" stroke="#fff" stroke-width="3">
+    <circle cx="200" cy="555" r="14"/>
+    <circle cx="70" cy="450" r="14"/><circle cx="155" cy="470" r="14"/>
+    <circle cx="245" cy="470" r="14"/><circle cx="330" cy="450" r="14"/>
+    <circle cx="120" cy="340" r="14"/><circle cx="200" cy="370" r="14"/><circle cx="280" cy="340" r="14"/>
+    <circle cx="80" cy="190" r="14"/><circle cx="200" cy="150" r="14"/><circle cx="320" cy="190" r="14"/>
+  </g>
+  <g fill="#fff" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="200" y="559">GK</text>
+    <text x="70" y="454">LB</text><text x="155" y="474">CB</text><text x="245" y="474">CB</text><text x="330" y="454">RB</text>
+    <text x="120" y="344">CM</text><text x="200" y="374">DM</text><text x="280" y="344">CM</text>
+    <text x="80" y="194">LW</text><text x="200" y="154">ST</text><text x="320" y="194">RW</text>
+  </g>
+</svg>

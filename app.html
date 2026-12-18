@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soccer Trivia Match</title>
+<style>
+  :root {
+    --grass: #1f6b2c;
+    --grass-light: #2e8b3a;
+    --dark: #14361b;
+    --gold: #ffd34d;
+    --red: #d64541;
+    --cream: #f4f1e8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    color: #2b2b2b;
+    background: var(--cream);
+  }
+  a { color: var(--gold); }
+
+  /* ---------- Header ---------- */
+  header {
+    background: repeating-linear-gradient(90deg, var(--grass) 0 80px, #237a32 80px 160px);
+    color: #fff;
+    text-align: center;
+    padding: 22px 16px 18px;
+  }
+  header h1 { margin: 0; font-size: 2rem; letter-spacing: 1px; text-transform: uppercase; }
+  header p { margin: 4px 0 0; opacity: .9; }
+  .top-links { background: var(--dark); text-align: center; padding: 8px; font-size: .95rem; }
+  .top-links a { color: #fff; margin: 0 10px; text-decoration: none; font-weight: bold; }
+  .top-links a:hover { color: var(--gold); }
+
+  main { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  .panel {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.1);
+    padding: 24px 28px;
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- Start screen ---------- */
+  .how-to { padding-left: 20px; line-height: 1.6; }
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0; }
+  .cat-btn {
+    border: 2px solid var(--grass);
+    background: #fff;
+    color: var(--grass);
+    padding: 14px 10px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .1s, background .15s;
+  }
+  .cat-btn span { display: block; font-size: 1.8rem; }
+  .cat-btn:hover { transform: translateY(-2px); background: #eef7ef; }
+  .cat-btn.selected { background: var(--grass); color: #fff; }
+  .best { color: #666; font-size: .95rem; }
+
+  .big-btn {
+    display: inline-block;
+    background: var(--grass);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .big-btn:hover { background: var(--dark); }
+  .big-btn:disabled { background: #aaa; cursor: default; }
+
+  /* ---------- Scoreboard ---------- */
+  .scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--dark);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin-bottom: 14px;
+    font-weight: bold;
+  }
+  .team { text-align: center; min-width: 90px; }
+  .team small { display: block; font-size: .75rem; opacity: .8; text-transform: uppercase; letter-spacing: 1px; }
+  .score { font-size: 2.2rem; font-family: "Courier New", monospace; }
+  .score.you { color: var(--gold); }
+  .clock { text-align: center; }
+  .clock .time { font-size: 1.6rem; font-family: "Courier New", monospace; }
+  .clock.danger .time { color: var(--red); animation: pulse .5s infinite alternate; }
+  @keyframes pulse { to { opacity: .4; } }
+
+  /* ---------- Pitch progress ---------- */
+  .pitch {
+    position: relative;
+    height: 46px;
+    background: repeating-linear-gradient(90deg, var(--grass-light) 0 10%, #34a043 10% 20%);
+    border: 3px solid #fff;
+    outline: 2px solid var(--grass);
+    border-radius: 6px;
+    margin-bottom: 18px;
+  }
+  .pitch::before { /* halfway line */
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px solid rgba(255,255,255,.8);
+  }
+  .goal-post {
+    position: absolute; right: -3px; top: 8px; bottom: 8px; width: 10px;
+    border: 3px solid #fff; border-right: none; background: rgba(255,255,255,.3);
+  }
+  .ball {
+    position: absolute; top: 50%; left: 2%;
+    font-size: 1.6rem; transform: translate(-50%, -50%);
+    transition: left .5s ease;
+  }
+  .q-count { font-size: .9rem; color: #666; margin-bottom: 4px; }
+  .q-cat { display: inline-block; background: #eef7ef; color: var(--grass); font-size: .8rem; font-weight: bold; padding: 2px 10px; border-radius: 10px; margin-left: 6px; }
+
+  /* ---------- Question ---------- */
+  #question { font-size: 1.35rem; margin: 8px 0 18px; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .answer {
+    text-align: left;
+    background: #fff;
+    border: 2px solid #ccd5cc;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .answer .key {
+    display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center;
+    background: var(--dark); color: #fff; border-radius: 50%; font-size: .8rem; margin-right: 8px;
+  }
+  .answer:hover:not(:disabled) { border-color: var(--grass); background: #f3faf4; }
+  .answer:disabled { cursor: default; color: #2b2b2b; opacity: .75; }
+  .answer.correct:disabled, .answer.wrong:disabled { opacity: 1; }
+  .answer.correct { border-color: var(--grass); background: #dff3e2; font-weight: bold; }
+  .answer.wrong { border-color: var(--red); background: #fbe3e2; }
+  .answer.removed { visibility: hidden; }
+
+  .tools { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 10px; flex-wrap: wrap; }
+  .var-btn {
+    background: #fff; color: var(--dark);
+    border: 2px dashed var(--dark); border-radius: 30px;
+    padding: 8px 16px; font: inherit; font-weight: bold; cursor: pointer;
+  }
+  .var-btn:disabled { opacity: .4; cursor: default; }
+  .streak { font-weight: bold; color: var(--grass); }
+
+  .feedback {
+    margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: #f6f6f6; line-height: 1.5;
+  }
+  .feedback.good { background: #dff3e2; }
+  .feedback.bad { background: #fbe3e2; }
+
+  /* ---------- GOAL! pop-up ---------- */
+  #banner {
+    position: fixed; left: 50%; top: 40%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: 4rem; font-weight: 900; letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 3px 3px 0 var(--dark), -2px -2px 0 var(--dark);
+    pointer-events: none; z-index: 10; white-space: nowrap;
+  }
+  #banner.show { animation: pop 1.1s ease forwards; }
+  #banner.miss { color: var(--red); text-shadow: 3px 3px 0 #fff, -2px -2px 0 #fff; }
+  @keyframes pop {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-10deg); opacity: 1; }
+    30% { transform: translate(-50%, -50%) scale(1.15) rotate(3deg); }
+    70% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  }
+
+  /* ---------- Results ---------- */
+  .result-title { text-align: center; font-size: 2.2rem; margin: 0; }
+  .result-sub { text-align: center; color: #555; margin-top: 4px; }
+  .final-score { text-align: center; font-size: 3rem; font-family: "Courier New", monospace; font-weight: bold; margin: 10px 0; }
+  .badge { text-align: center; font-size: 1.1rem; margin-bottom: 18px; }
+  .review { list-style: none; padding: 0; }
+  .review li { padding: 10px 12px; border-left: 5px solid #ccc; margin-bottom: 8px; background: #fafafa; border-radius: 4px; }
+  .review li.ok { border-color: var(--grass); }
+  .review li.no { border-color: var(--red); }
+  .review small { color: #555; }
+  .center { text-align: center; }
+
+  footer { text-align: center; color: #777; font-size: .85rem; padding: 20px; }
+
+  @media (max-width: 560px) {
+    .answers { grid-template-columns: 1fr; }
+    #banner { font-size: 2.6rem; }
+    .score { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>&#9917; Soccer Trivia Match</h1>
+  <p>Answer right to score. Answer wrong and the other team scores.</p>
+</header>
+<div class="top-links">
+  <a href="scratch.html">&larr; My Soccer Page</a>
+  <a href="index.html">My Résumé</a>
+</div>
+
+<main>
+  <!-- ===== Start screen ===== -->
+  <section id="start" class="panel">
+    <h2>How to play</h2>
+    <ul class="how-to">
+      <li>A match is <strong>10 questions</strong>. Each one has a <strong>15-second shot clock</strong>.</li>
+      <li>A correct answer is a <strong>goal for you</strong>. A wrong answer or running out of time is a <strong>goal for the Defense</strong>.</li>
+      <li>Fast answers move the ball further up the field. Get <strong>3 in a row</strong> for a hat trick.</li>
+      <li>You get one <strong>VAR Review</strong> per match. It removes two wrong answers.</li>
+      <li>Keyboard players: press <strong>1–4</strong> to answer and <strong>Enter</strong> for the next question.</li>
+    </ul>
+
+    <h2>Pick a category</h2>
+    <div class="cat-grid" id="cats"></div>
+    <p class="best" id="best-text"></p>
+    <div class="center"><button class="big-btn" id="kickoff" disabled>Kick Off!</button></div>
+  </section>
+
+  <!-- ===== Game screen ===== -->
+  <section id="game" class="hidden">
+    <div class="scoreboard">
+      <div class="team"><small>You</small><span class="score you" id="you-score">0</span></div>
+      <div class="clock" id="clock"><small>SHOT CLOCK</small><div class="time" id="time">15</div></div>
+      <div class="team"><small>Defense</small><span class="score" id="cpu-score">0</span></div>
+    </div>
+
+    <div class="pitch" aria-hidden="true">
+      <div class="goal-post"></div>
+      <div class="ball" id="ball">&#9917;</div>
+    </div>
+
+    <div class="panel">
+      <div class="q-count"><span id="q-num">Question 1 of 10</span><span class="q-cat" id="q-cat"></span></div>
+      <div id="question"></div>
+      <div class="answers" id="answers"></div>
+
+      <div class="tools">
+        <button class="var-btn" id="var-btn">&#128250; VAR Review (1 left)</button>
+        <span class="streak" id="streak"></span>
+      </div>
+
+      <div class="feedback hidden" id="feedback"></div>
+      <div class="center" style="margin-top:16px">
+        <button class="big-btn hidden" id="next-btn">Next Question &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Results screen ===== -->
+  <section id="results" class="panel hidden">
+    <h2 class="result-title" id="result-title"></h2>
+    <p class="result-sub">Full time</p>
+    <div class="final-score" id="final-score"></div>
+    <div class="badge" id="badge"></div>
+    <h3>Match review</h3>
+    <ul class="review" id="review"></ul>
+    <div class="center">
+      <button class="big-btn" id="again-btn">Play Again</button>
+    </div>
+  </section>
+</main>
+
+<div id="banner"></div>
+
+<footer>Built by Toby Hunt with help from AI &middot; <a href="scratch.html" style="color:#1f6b2c">Back to my soccer page</a></footer>
+
+<script>
+// ------------------------------------------------------------
+//  Question bank: q = question, a = answers (first is correct,
+//  they get shuffled), fact = shown after answering
+// ------------------------------------------------------------
+const QUESTIONS = [
+  // ---- Rules of the game ----
+  { cat: "Rules", q: "How many players does each team have on the field at once?",
+    a: ["11", "10", "9", "12"], fact: "Ten outfield players plus one goalkeeper." },
+  { cat: "Rules", q: "How long is a standard professional match (not counting stoppage time)?",
+    a: ["90 minutes", "60 minutes", "80 minutes", "100 minutes"], fact: "Two halves of 45 minutes each." },
+  { cat: "Rules", q: "What does it mean when a referee shows a red card?",
+    a: ["The player is sent off", "A free kick is awarded", "A warning", "The game is over"],
+    fact: "The team must play the rest of the match with one fewer player." },
+  { cat: "Rules", q: "What is it called when a player scores three goals in one game?",
+    a: ["A hat trick", "A triple play", "A clean sheet", "A brace"], fact: "Two goals in one game is called a brace." },
+  { cat: "Rules", q: "How is the game restarted when the ball goes out over the sideline?",
+    a: ["A throw-in", "A corner kick", "A goal kick", "A drop ball"],
+    fact: "The team that did NOT touch it last throws it in with both hands over their head." },
+  { cat: "Rules", q: "How far is the penalty spot from the goal line?",
+    a: ["12 yards (11 m)", "6 yards (5.5 m)", "18 yards (16.5 m)", "20 yards (18 m)"],
+    fact: "The 18-yard line marks the edge of the penalty area, not the spot." },
+  { cat: "Rules", q: "Which rule stops attackers from waiting behind the last defender for a pass?",
+    a: ["Offside", "Handball", "Advantage", "Obstruction"],
+    fact: "You can't be offside in your own half or when receiving a throw-in." },
+  { cat: "Rules", q: "Which player may handle the ball inside their own penalty area?",
+    a: ["The goalkeeper", "The captain", "Any defender", "Nobody"], fact: "Outside the box, the keeper is just like any other player." },
+  { cat: "Rules", q: "What is a 'clean sheet'?",
+    a: ["A game where a team allows zero goals", "A game with no fouls", "A game with no cards", "A player's first goal"],
+    fact: "It's a big stat for goalkeepers and defenders." },
+  { cat: "Rules", q: "A defender knocks the ball over their own goal line (but not into the goal). What's the restart?",
+    a: ["A corner kick", "A goal kick", "A throw-in", "A penalty kick"], fact: "If an attacker touched it last, it would be a goal kick instead." },
+
+  // ---- World Cup ----
+  { cat: "World Cup", q: "Which country has won the most men's World Cups?",
+    a: ["Brazil", "Germany", "Italy", "Argentina"], fact: "Brazil has won 5: 1958, 1962, 1970, 1994 and 2002." },
+  { cat: "World Cup", q: "Who won the 2022 men's World Cup?",
+    a: ["Argentina", "France", "Croatia", "Morocco"], fact: "Argentina beat France on penalties after a 3–3 final." },
+  { cat: "World Cup", q: "Which country hosted the 2022 World Cup?",
+    a: ["Qatar", "Russia", "Brazil", "Saudi Arabia"], fact: "It was the first World Cup held in the Middle East." },
+  { cat: "World Cup", q: "Which country won the very first World Cup in 1930?",
+    a: ["Uruguay", "Brazil", "Italy", "England"], fact: "Uruguay also hosted that tournament." },
+  { cat: "World Cup", q: "How often is the men's World Cup held?",
+    a: ["Every 4 years", "Every 2 years", "Every year", "Every 5 years"], fact: "The Women's World Cup is also every 4 years." },
+  { cat: "World Cup", q: "Which country has won the most Women's World Cups?",
+    a: ["United States", "Germany", "Norway", "Japan"], fact: "The USWNT has won 4: 1991, 1999, 2015 and 2019." },
+  { cat: "World Cup", q: "Who won the 2023 Women's World Cup?",
+    a: ["Spain", "England", "United States", "Sweden"], fact: "Spain beat England 1–0 in the final in Sydney." },
+  { cat: "World Cup", q: "Which three countries co-hosted the 2026 World Cup?",
+    a: ["USA, Canada & Mexico", "USA, Brazil & Argentina", "Spain, Portugal & Morocco", "Canada, Mexico & Colombia"],
+    fact: "It was the first World Cup with three host nations." },
+  { cat: "World Cup", q: "How many teams played in the 2026 World Cup?",
+    a: ["48", "32", "24", "64"], fact: "That was up from 32 teams in 2022." },
+  { cat: "World Cup", q: "Which country hosted and won the 1966 World Cup?",
+    a: ["England", "Brazil", "West Germany", "Italy"], fact: "It's still England's only men's World Cup title." },
+
+  // ---- Players & Clubs ----
+  { cat: "Players & Clubs", q: "Lionel Messi plays for which national team?",
+    a: ["Argentina", "Spain", "Brazil", "Uruguay"], fact: "Messi captained Argentina to the 2022 World Cup title." },
+  { cat: "Players & Clubs", q: "Cristiano Ronaldo plays for which national team?",
+    a: ["Portugal", "Spain", "Brazil", "Italy"], fact: "He's the all-time top scorer in men's international soccer." },
+  { cat: "Players & Clubs", q: "Pelé won three World Cups playing for which country?",
+    a: ["Brazil", "Argentina", "Portugal", "Mexico"], fact: "He's the only player to win three men's World Cups." },
+  { cat: "Players & Clubs", q: "Which player has won the most Ballon d'Or awards?",
+    a: ["Lionel Messi", "Cristiano Ronaldo", "Michel Platini", "Johan Cruyff"], fact: "Messi has won it 8 times." },
+  { cat: "Players & Clubs", q: "Which English club plays its home games at Anfield?",
+    a: ["Liverpool", "Manchester United", "Arsenal", "Chelsea"], fact: "Old Trafford is Manchester United's home." },
+  { cat: "Players & Clubs", q: "What is the name of Real Madrid's home stadium?",
+    a: ["Santiago Bernabéu", "Camp Nou", "San Siro", "Allianz Arena"], fact: "Camp Nou belongs to their rival, FC Barcelona." },
+  { cat: "Players & Clubs", q: "Which country won Euro 2024?",
+    a: ["Spain", "England", "France", "Germany"], fact: "Spain beat England 2–1 in the final in Berlin." },
+  { cat: "Players & Clubs", q: "What organization governs soccer around the world?",
+    a: ["FIFA", "UEFA", "MLS", "NCAA"], fact: "UEFA runs soccer in Europe; FIFA runs it worldwide." },
+  { cat: "Players & Clubs", q: "Bayern Munich is a club from which country?",
+    a: ["Germany", "Austria", "Switzerland", "Netherlands"], fact: "Bayern is Germany's most successful club." },
+  { cat: "Players & Clubs", q: "Which Italian city is home to both AC Milan and Inter?",
+    a: ["Milan", "Rome", "Turin", "Naples"], fact: "The two clubs share the San Siro stadium." },
+];
+
+const CATEGORIES = [
+  { name: "All",             icon: "&#127942;" },
+  { name: "Rules",           icon: "&#128221;" },
+  { name: "World Cup",       icon: "&#127757;" },
+  { name: "Players & Clubs", icon: "&#11088;" },
+];
+
+const MATCH_LENGTH = 10;
+const SHOT_CLOCK = 15;
+
+// ---------- state ----------
+let category = null;
+let deck = [];
+let index = 0;
+let you = 0, cpu = 0;
+let streak = 0, bestStreak = 0;
+let varLeft = 1;
+let timer = null, timeLeft = SHOT_CLOCK;
+let ballPos = 2;
+let answered = false;
+let history = [];
+
+const $ = id => document.getElementById(id);
+
+// ---------- helpers ----------
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function show(id) {
+  ["start", "game", "results"].forEach(s => $(s).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+}
+function flash(text, miss) {
+  const b = $("banner");
+  b.textContent = text;
+  b.classList.toggle("miss", !!miss);
+  b.classList.remove("show");
+  void b.offsetWidth;          // restart the animation
+  b.classList.add("show");
+}
+function bestKey() { return "soccerTriviaBest_" + category; }
+
+// ---------- start screen ----------
+function buildCategories() {
+  $("cats").innerHTML = "";
+  CATEGORIES.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "cat-btn";
+    btn.innerHTML = `<span>${c.icon}</span>${c.name}`;
+    btn.onclick = () => {
+      category = c.name;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      $("kickoff").disabled = false;
+      const best = localStorage.getItem(bestKey());
+      $("best-text").textContent = best
+        ? `Your best in ${c.name}: ${best} goals out of ${MATCH_LENGTH}.`
+        : `No ${c.name} matches played yet. Set a record!`;
+    };
+    $("cats").appendChild(btn);
+  });
+}
+
+function startMatch() {
+  const pool = category === "All" ? QUESTIONS : QUESTIONS.filter(q => q.cat === category);
+  deck = shuffle(pool).slice(0, MATCH_LENGTH);
+  index = 0; you = 0; cpu = 0; streak = 0; bestStreak = 0; varLeft = 1; ballPos = 2;
+  history = [];
+  $("you-score").textContent = 0;
+  $("cpu-score").textContent = 0;
+  show("game");
+  loadQuestion();
+}
+
+// ---------- game ----------
+function loadQuestion() {
+  answered = false;
+  const item = deck[index];
+  $("q-num").textContent = `Question ${index + 1} of ${deck.length}`;
+  $("q-cat").textContent = item.cat;
+  $("question").textContent = item.q;
+  $("feedback").classList.add("hidden");
+  $("next-btn").classList.add("hidden");
+  $("var-btn").disabled = varLeft === 0;
+  $("var-btn").innerHTML = `&#128250; VAR Review (${varLeft} left)`;
+  updateStreak();
+
+  $("answers").innerHTML = "";
+  shuffle(item.a).forEach((text, i) => {
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.innerHTML = `<span class="key">${i + 1}</span>`;
+    btn.appendChild(document.createTextNode(text));
+    btn.dataset.correct = text === item.a[0];
+    btn.onclick = () => choose(btn);
+    $("answers").appendChild(btn);
+  });
+
+  ballPos = 50;
+  $("ball").style.left = ballPos + "%";
+  startClock();
+}
+
+function startClock() {
+  clearInterval(timer);
+  timeLeft = SHOT_CLOCK;
+  renderClock();
+  timer = setInterval(() => {
+    timeLeft--;
+    renderClock();
+    $("ball").style.left = (50 - (SHOT_CLOCK - timeLeft) * 2) + "%";
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      choose(null);
+    }
+  }, 1000);
+}
+function renderClock() {
+  $("time").textContent = timeLeft;
+  $("clock").classList.toggle("danger", timeLeft <= 5);
+}
+
+function choose(btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timer);
+
+  const item = deck[index];
+  const buttons = [...document.querySelectorAll(".answer")];
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === "true") b.classList.add("correct");
+  });
+
+  const right = btn && btn.dataset.correct === "true";
+  const fb = $("feedback");
+  fb.classList.remove("hidden", "good", "bad");
+
+  if (right) {
+    you++;
+    streak++;
+    bestStreak = Math.max(bestStreak, streak);
+    $("you-score").textContent = you;
+    $("ball").style.left = "97%";
+    fb.classList.add("good");
+    const speedy = timeLeft >= 10 ? " That was a lightning-fast strike! &#9889;" : "";
+    fb.innerHTML = `<strong>GOAL!</strong> ${item.fact}${speedy}`;
+    flash(streak === 3 ? "HAT TRICK!" : "GOAL!");
+  } else {
+    cpu++;
+    streak = 0;
+    $("cpu-score").textContent = cpu;
+    $("ball").style.left = "3%";
+    if (btn) btn.classList.add("wrong");
+    fb.classList.add("bad");
+    const why = btn ? "Wrong answer" : "Time's up";
+    fb.innerHTML = `<strong>${why}. The Defense scores!</strong> The answer was <em>${item.a[0]}</em>. ${item.fact}`;
+    flash(btn ? "SAVED!" : "TIME!", true);
+  }
+  updateStreak();
+
+  history.push({ q: item.q, answer: item.a[0], picked: btn ? btn.lastChild.textContent : "(no answer)", right });
+
+  $("var-btn").disabled = true;
+  const next = $("next-btn");
+  next.textContent = index === deck.length - 1 ? "Final Whistle →" : "Next Question →";
+  next.classList.remove("hidden");
+  next.focus();
+}
+
+function updateStreak() {
+  $("streak").textContent = streak >= 2 ? `\u{1F525} ${streak} in a row!` : "";
+}
+
+function useVAR() {
+  if (varLeft === 0 || answered) return;
+  varLeft--;
+  const wrong = shuffle([...document.querySelectorAll(".answer")].filter(b => b.dataset.correct !== "true"));
+  wrong.slice(0, 2).forEach(b => { b.classList.add("removed"); b.disabled = true; });
+  $("var-btn").disabled = true;
+  $("var-btn").innerHTML = "&#128250; VAR Review (0 left)";
+}
+
+function nextQuestion() {
+  index++;
+  if (index < deck.length) loadQuestion();
+  else endMatch();
+}
+
+// ---------- results ----------
+function endMatch() {
+  $("banner").classList.remove("show");
+  show("results");
+  let title, badge;
+  if (you > cpu)      title = "&#127942; You Win!";
+  else if (you < cpu) title = "Defeat";
+  else                title = "It's a Draw";
+
+  if (you === deck.length)  badge = "&#11088; Perfect match. You're a trivia legend!";
+  else if (you >= 8)        badge = "&#127941; Man of the Match performance!";
+  else if (you >= 6)        badge = "&#9917; Solid game. You know your soccer.";
+  else if (you >= 4)        badge = "&#128170; Not bad. Hit the training ground and try again.";
+  else                      badge = "&#128218; Time to study the playbook!";
+  if (bestStreak >= 3) badge += `<br>Longest streak: ${bestStreak} in a row.`;
+
+  const key = bestKey();
+  const best = Number(localStorage.getItem(key) || 0);
+  if (you > best) {
+    localStorage.setItem(key, you);
+    badge += "<br><strong>&#127881; New personal record!</strong>";
+  }
+
+  $("result-title").innerHTML = title;
+  $("final-score").textContent = `${you} – ${cpu}`;
+  $("badge").innerHTML = badge;
+
+  $("review").innerHTML = "";
+  history.forEach((h, i) => {
+    const li = document.createElement("li");
+    li.className = h.right ? "ok" : "no";
+    li.innerHTML = `<strong>${i + 1}. </strong>`;
+    li.appendChild(document.createTextNode(h.q));
+    const small = document.createElement("small");
+    small.innerHTML = "<br>";
+    small.appendChild(document.createTextNode(
+      h.right ? `✔ ${h.answer}` : `✖ You said: ${h.picked}. Answer: ${h.answer}`));
+    li.appendChild(small);
+    $("review").appendChild(li);
+  });
+}
+
+// ---------- wiring ----------
+$("kickoff").onclick = startMatch;
+$("var-btn").onclick = useVAR;
+$("next-btn").onclick = nextQuestion;
+$("again-btn").onclick = () => { show("start"); };
+
+document.addEventListener("keydown", e => {
+  if ($("game").classList.contains("hidden")) return;
+  if (!answered && ["1", "2", "3", "4"].includes(e.key)) {
+    const btn = document.querySelectorAll(".answer")[Number(e.key) - 1];
+    if (btn && !btn.disabled) choose(btn);
+  } else if (answered && e.key === "Enter" && document.activeElement !== $("next-btn")) {
+    nextQuestion();
+  }
+});
+
+buildCategories();
+</script>
+</body>
+</html>
